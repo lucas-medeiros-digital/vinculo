@@ -16,7 +16,7 @@ export const LEVELS = [
   { key: 'contenido', short: 'Contenido', name: 'Contenido que vende' },
   { key: 'web', short: 'Web', name: 'Web propia' },
   { key: 'ads', short: 'Anuncios', name: 'Anuncios en Meta y Google' },
-  { key: 'whatsapp', short: 'WhatsApp', name: 'WhatsApp automatizado' },
+  { key: 'whatsapp', short: 'WhatsApp automatizado', name: 'WhatsApp automatizado' },
 ] as const
 
 export type LevelKey = (typeof LEVELS)[number]['key']
@@ -26,7 +26,11 @@ interface StageInfo {
   detail: string
   /** Pieces this visitor already has (any combination). */
   has: LevelKey[]
-  /** Pieces that would most likely add the most; the first one glows on the map. */
+  /**
+   * Pieces that would most likely add the most for this case (all glow gold
+   * on the map). A best guess per case, not a fixed order: the free diagnosis
+   * is what confirms it.
+   */
   next: LevelKey[]
   /** Appended to the WhatsApp message so we know where they are. */
   message: string
@@ -59,7 +63,8 @@ export const STAGES: Record<Stage, StageInfo> = {
     label: 'Hago anuncios, pero quiero más resultados',
     detail: 'Invierto en publicidad y no rinde lo que espero.',
     has: ['redes', 'contenido', 'ads'],
-    next: ['web', 'whatsapp'],
+    // Ads that don't perform usually need a better landing (web) and better creatives (content).
+    next: ['web', 'contenido'],
     message: 'Ya hago anuncios pero quiero más resultados. Mi cuenta es @',
   },
   webnoads: {
@@ -73,7 +78,7 @@ export const STAGES: Record<Stage, StageInfo> = {
     label: 'Tengo web, hago publicidad y quiero crecer',
     detail: 'Ya vendo online y quiero escalar.',
     has: ['redes', 'contenido', 'web', 'ads'],
-    next: ['whatsapp', 'ads'],
+    next: ['whatsapp'],
     message: 'Tengo web, hago publicidad y quiero crecer. Mi web es: ',
   },
 }
