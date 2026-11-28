@@ -43,6 +43,21 @@ const NOTIFS: Notif[] = [
 
 const VISIBLE = 5
 
+/**
+ * Lock-screen clock: starts Saturday 12 Dec 2026, 10:24 and reaches Sunday
+ * morning by the last notification, so the rush reads as "a whole day".
+ */
+const CLOCK_START = new Date(2026, 11, 12, 10, 24)
+const CLOCK_SPAN_MIN = 22 * 60 + 41 // ends Sunday 13 Dec, 09:05
+const WEEKDAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado']
+
+function clockAt(count: number) {
+  const d = new Date(CLOCK_START.getTime() + Math.round((CLOCK_SPAN_MIN * count) / NOTIFS.length) * 60_000)
+  const hh = String(d.getHours()).padStart(2, '0')
+  const mm = String(d.getMinutes()).padStart(2, '0')
+  return { date: `${WEEKDAYS[d.getDay()]} ${d.getDate()} de diciembre`, time: `${hh}:${mm}` }
+}
+
 function AppIcon({ app }: { app: App }) {
   if (app === 'whatsapp')
     return (
@@ -80,6 +95,7 @@ export function NotificationRush() {
   })
 
   const shown = NOTIFS.slice(0, count)
+  const clock = clockAt(count)
   const totals = shown.reduce(
     (t, n) => ({
       mensajes: t.mensajes + (n.add.mensajes ?? 0),
@@ -116,10 +132,12 @@ export function NotificationRush() {
     <div className="relative mx-auto aspect-[9/18.5] h-full max-h-[600px] rounded-[2.4rem] bg-[#0F1A15] p-2.5 shadow-[0_30px_60px_rgba(7,38,32,0.35)]">
       <div className="absolute left-1/2 top-3.5 z-20 h-4 w-16 -translate-x-1/2 rounded-full bg-[#0F1A15]" />
       <div className="relative h-full overflow-hidden rounded-[1.9rem] bg-[radial-gradient(120%_80%_at_50%_0%,#1E5A49_0%,#0C3A30_45%,#072620_100%)]">
-        {/* lock screen clock */}
+        {/* lock screen clock: moves forward with each notification */}
         <div className="pt-9 text-center text-[#F7F5F0]">
-          <p className="font-jakarta text-[11px] opacity-75">sábado 13 de diciembre</p>
-          <p className="font-jakarta text-[clamp(2rem,9vw,3.4rem)] font-semibold leading-none tracking-tight">10:24</p>
+          <p className="font-jakarta text-[11px] opacity-75">{clock.date}</p>
+          <p className="font-jakarta text-[clamp(2rem,9vw,3.4rem)] font-semibold leading-none tracking-tight tabular-nums">
+            {clock.time}
+          </p>
         </div>
 
         {/* notifications */}

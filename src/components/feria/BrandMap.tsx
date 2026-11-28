@@ -46,12 +46,15 @@ export function BrandMap() {
   })
 
   const info = stage ? STAGES[stage] : null
-  const suggest = info?.next[0] ?? null
-  const suggestName = suggest ? LEVELS.find((l) => l.key === suggest)!.name : ''
+  // Every piece that would likely add the most for this case glows (no single "next").
+  const suggest = info?.next ?? []
+  const names = suggest.map((k) => LEVELS.find((l) => l.key === k)!.name)
+  const suggestNames =
+    names.length > 1 ? `${names.slice(0, -1).join(', ')} y ${names[names.length - 1]}` : names[0] ?? ''
 
   // Without a chosen stage the whole system lights up, to show how it connects.
   const isLit = (k: LevelKey) => phase >= 1 && (info ? info.has.includes(k) : true)
-  const isSuggested = (k: LevelKey) => phase >= 2 && k === suggest
+  const isSuggested = (k: LevelKey) => phase >= 2 && suggest.includes(k)
 
   const text = (
     <div>
@@ -78,9 +81,9 @@ export function BrandMap() {
             {info ? (
               phase >= 2 ? (
                 <>
-                  Lo que más te sumaría ahora:{' '}
-                  <b className="font-semibold text-[#8A6D2B]">{suggestName}</b>. El
-                  diagnóstico gratis lo confirma.
+                  Lo que probablemente más te sumaría:{' '}
+                  <b className="font-semibold text-[#8A6D2B]">{suggestNames}</b>. El
+                  diagnóstico gratis lo confirma para tu caso.
                 </>
               ) : (
                 <>En verde, lo que ya tenés.</>
@@ -203,8 +206,9 @@ export function BrandMap() {
                 <Icon className="h-[45%] w-[45%]" />
               </div>
             </div>
+            {/* Cream "pill" behind the name so no line ever crosses the text. */}
             <span
-              className={`mt-1.5 whitespace-nowrap font-jakarta text-[12px] sm:text-[14px] ${
+              className={`relative z-10 mt-1 max-w-[7.5rem] rounded-md bg-[#F7F5F0] px-1.5 py-0.5 text-center font-jakarta text-[12px] leading-tight sm:max-w-[9rem] sm:text-[14px] ${
                 sug ? 'font-semibold text-[#8A6D2B]' : lit ? 'font-semibold text-[#0C3A30]' : 'text-[#0F1A15]/55'
               }`}
             >
