@@ -9,6 +9,7 @@ import { SearchMock } from '../components/feria/SearchMock'
 import { FeriaWork } from '../components/feria/FeriaWork'
 import { FeriaOffer } from '../components/feria/FeriaOffer'
 import { StickyWhatsApp } from '../components/feria/StickyWhatsApp'
+import { ScrollProgress } from '../components/feria/ScrollProgress'
 import { StageProvider } from '../components/feria/stage'
 import { CONTACT_EMAILS } from '../lib/constants'
 
@@ -31,6 +32,7 @@ export function FeriaPage() {
   return (
     <StageProvider>
       <main className="bg-[#F7F5F0]">
+        <ScrollProgress />
         <FeriaHero />
         <YearTurn />
         <BrandMap />
